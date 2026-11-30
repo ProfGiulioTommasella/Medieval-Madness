@@ -312,6 +312,9 @@ button.grande.secondario { background: linear-gradient(#fff8e2, var(--pergamena-
 .azione:hover { background: #fff; }
 .azione:disabled { opacity: .5; cursor: default; }
 .azione.fatto { background: #d9f2cf; border-color: var(--verde); }
+.punti-giocatore .azione.piu.fatto, .azioni-riga > .azione.piu.fatto { background: #2f7a2a; border-color: #1f5e1a; color: #fff; }
+.punti-giocatore .azione.meno.fatto { background: var(--rosso); border-color: #6e1d14; color: #fff; }
+.punti-giocatore .azione.fatto::after, .azioni-riga > .azione.fatto::after { content: " ✓"; }
 .punti-giocatore {
   display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px;
   background: #f7efdb; border: 2px solid var(--pergamena-scura); border-radius: 12px;

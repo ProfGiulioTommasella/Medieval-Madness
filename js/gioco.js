@@ -686,7 +686,7 @@ function mostraAzioni(testo, { casella, risposta }) {
     box.appendChild(el("div", "titoletto", risposta ? "Chi ha indovinato? Assegna i Punti Avanzamento ⚜" : "Punti Avanzamento ⚜"));
     const righe = el("div", "azioni-riga");
     if (/tutti i giocatori/i.test(t) && piu && !/risponderanno tutti/i.test(t)) {
-      righe.appendChild(bottone(`Tutti +${piu}`, () => { S.giocatori.forEach((x) => x.punti += piu); salva(); aggiorna(); }));
+      righe.appendChild(bottonePunti(`Tutti +${piu}`, (v) => { S.giocatori.forEach((x) => x.punti += v * piu); }, "piu"));
     }
     // il giocatore di turno per primo
     const ordine = S.giocatori.map((_, i) => i).sort((a, b) => (a === S.turno ? -1 : b === S.turno ? 1 : a - b));
@@ -695,13 +695,32 @@ function mostraAzioni(testo, { casella, risposta }) {
       const c = el("div", "punti-giocatore" + (i === S.turno ? " attivo" : ""));
       const im = el("img"); im.src = GIOCO.pedine[x.pedina]; im.alt = "";
       c.append(im, el("span", "n", x.nome));
-      if (piu) c.appendChild(bottone(`+${piu}`, () => { x.punti += piu; salva(); aggiorna(); suono.bene(); }, false, "piu"));
-      if (meno) c.appendChild(bottone(`−${meno}`, () => { x.punti -= meno; salva(); aggiorna(); suono.male(); }, false, "meno"));
+      if (piu) c.appendChild(bottonePunti(`+${piu}`, (v) => { x.punti += v * piu; }, "piu"));
+      if (meno) c.appendChild(bottonePunti(`−${meno}`, (v) => { x.punti -= v * meno; }, "meno"));
       righe.appendChild(c);
     });
     box.appendChild(righe);
   }
   box.classList.toggle("nascosto", !box.children.length);
+}
+
+// Pulsante dei Punti Avanzamento reversibile: un secondo clic annulla i punti dati.
+// Nello stesso riquadro + e − si escludono: cliccando l'altro, il primo viene annullato.
+function bottonePunti(testo, cambia, extra) {
+  const b = el("button", "azione " + extra, testo);
+  b.title = "Assegna i punti";
+  b.onclick = () => {
+    if (b.classList.contains("fatto")) {
+      cambia(-1); b.classList.remove("fatto"); b.title = "Assegna i punti";
+    } else {
+      b.parentElement.querySelectorAll(":scope > .azione.fatto").forEach((f) => { f.classList.remove("fatto"); f.annulla(); });
+      cambia(+1); b.classList.add("fatto"); b.title = "Clicca di nuovo per annullare";
+      if (extra === "meno") suono.male(); else suono.bene();
+    }
+    salva(); aggiorna();
+  };
+  b.annulla = () => { cambia(-1); b.title = "Assegna i punti"; };
+  return b;
 }
 
 function bottone(testo, azione, chiudeDopo, extra) {

@@ -22,6 +22,7 @@ le immagini sono salvate dentro il repository, quindi **non spariscono più** qu
   (il mazzo da pescare lampeggia, gli altri sono grigi). Non escono
   doppioni finché il mazzo non è finito. Nelle domande a risposta multipla **le opzioni cambiano ordine a ogni pescata**;
   con **✓ Mostra la risposta** si vede la soluzione (l'opzione giusta diventa verde) e si assegnano i punti.
+  I pulsanti dei punti si possono ricliccare per annullare un clic sbagliato.
 - Si passa al giocatore successivo con **Passa il turno ▶** (o Invio). Chi ha il ⏸ acceso salta il turno da solo.
 - Chi finisce in **prigione** (casella 18) o deve osservare il lutto (casella 30) salta il turno in automatico
   (pedina grigia, 🔒 per la prigione); chi ha un lasciapassare lo usa con il pulsante 🔓 sotto le istruzioni.
