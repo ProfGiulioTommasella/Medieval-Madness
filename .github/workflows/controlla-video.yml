@@ -1,0 +1,42 @@
+name: Controllo video e immagini
+
+# Ogni lunedì mattina controlla che i video YouTube del gioco siano ancora online
+# e che le immagini esistano. Se qualcosa non va apre (o aggiorna) una segnalazione
+# nella scheda "Issues" del repository: GitHub la manda anche per e-mail.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Controlla video e immagini
+        id: controllo
+        run: |
+          if node strumenti/controlla-video.mjs > rapporto.md; then
+            echo "problemi=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "problemi=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Apri o aggiorna la segnalazione
+        if: steps.controllo.outputs.problemi == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create video-non-disponibili --color d73a4a --description "Controllo settimanale dei video" --force
+          n=$(gh issue list --label video-non-disponibili --state open --json number -q '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file rapporto.md
+          else
+            gh issue create --title "Medieval Madness: video o immagini da sistemare" --label video-non-disponibili --body-file rapporto.md
+          fi

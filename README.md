@@ -1,0 +1,82 @@
+# Medieval Madness
+
+Gioco dell'oca sulla musica e la storia del Medioevo, per la LIM, il PC o il tablet.
+È la versione autonoma del gioco creato con Flippity: stesso tabellone, stesse caselle e stesse carte, ma tutte
+le immagini sono salvate dentro il repository, quindi **non spariscono più** quando un sito esterno le cancella.
+
+> Benvenuti in questo viaggio attraverso i secoli bui! Facendo affidamento sulle vostre conoscenze musicali e
+> storiche, superate tutti gli ostacoli per portarvi in salvo nel castello più vicino.
+
+## Come si gioca
+
+- Nella schermata iniziale si scelgono le pedine (da 2 a 6 giocatori o squadre) e si possono cambiare i nomi.
+  **🎲 Sorteggia l'ordine** fa tirare il dado a ognuno: inizia chi fa il numero più alto (in caso di pareggio si ritira).
+- A turno si clicca sul **dado** (o si preme la barra spaziatrice): la pedina avanza da sola e, se la casella ha la
+  **ⓘ**, le istruzioni si aprono automaticamente.
+- Sotto le istruzioni compaiono dei pulsanti rapidi: *Pesca una Carta Domanda/Imprevisto*, *indietro di 2*,
+  *salta il prossimo turno*, *tira di nuovo*, *+2 / −1 Punti Avanzamento* per ogni giocatore…
+- **Carte Domanda** (mazzo blu, ?) e **Carte Imprevisto** (mazzo verde, !) si pescano cliccando sul mazzo. Non escono
+  doppioni finché il mazzo non è finito. Nelle domande a risposta multipla **le opzioni cambiano ordine a ogni pescata**;
+  con **✓ Mostra la risposta** si vede la soluzione (l'opzione giusta diventa verde) e si assegnano i punti.
+- Si passa al giocatore successivo con **Passa il turno ▶** (o Invio). Chi ha il ⏸ acceso salta il turno da solo.
+- Per entrare nel castello serve il numero esatto per arrivare a 46; altrimenti si resta fermi.
+- La partita finisce quando il primo arriva al castello. La **🏆 Classifica** somma casella raggiunta e Punti Avanzamento.
+
+Correzioni manuali: le pedine si possono **trascinare** su qualsiasi casella; nei riquadri dei giocatori
+◀ ▶ spostano di una casella, − + cambiano i Punti Avanzamento e ⏸ segna il turno da saltare.
+La partita resta salvata nel browser: se la pagina si chiude per sbaglio, la si riprende dalla schermata iniziale.
+Le regole complete sono nel pulsante **📜 Regole** e nel [PDF originale](assets/Medieval-Madness-istruzioni.pdf).
+
+## Pubblicarlo con GitHub Pages
+
+1. Nel repository apri **Settings → Pages**.
+2. In *Build and deployment* scegli **Deploy from a branch**, branch `main`, cartella `/ (root)`.
+3. Dopo un minuto il gioco è online all'indirizzo `https://profgiuliotommasella.github.io/Medieval-Madness/`.
+
+Si può anche giocare offline aprendo `index.html` nel browser (i video YouTube richiedono internet).
+
+Dopo una modifica ai file in `js/` o `css/`, aumenta di uno il numero `?v=` nelle righe di `index.html` che li
+caricano: così i browser scaricano subito la versione nuova.
+
+## Controllo automatico dei video
+
+Le immagini sono tutte nel repository, ma gli 8 video restano su YouTube e potrebbero essere rimossi.
+Ogni lunedì mattina l'azione [`controlla-video.yml`](.github/workflows/controlla-video.yml) controlla che siano
+ancora online e incorporabili (e che non manchi nessuna immagine). Se qualcosa non va, apre una segnalazione
+nella scheda **Issues** del repository e GitHub te la manda per e-mail. Si può lanciare anche a mano da
+**Actions → Controllo video e immagini → Run workflow**.
+
+Nota: GitHub sospende le azioni programmate dei repository in cui non succede nulla per 60 giorni; in quel caso
+basta riattivarla dalla scheda **Actions**.
+
+## Modificare caselle e carte
+
+Tutti i contenuti stanno in [`js/dati.js`](js/dati.js): per ogni casella l'immagine e le istruzioni, per ogni carta
+la domanda, le eventuali opzioni (`"opzioni"`, vengono mescolate) e la risposta. I testi sono divisi in blocchi:
+
+```js
+{ "t": "testo (\n per andare a capo)" }
+{ "img": "assets/img/carte/nome.jpg" }
+{ "video": "IGVQJeWNozE", "da": 83 }   // ID YouTube, "da" = secondo da cui partire (facoltativo)
+```
+
+Per sostituire un video basta cambiare il suo ID (le 11 lettere dopo `youtu.be/`).
+Per aggiungere un'immagine si mette il file in `assets/img/carte/` e si aggiunge un blocco `img`.
+
+## Struttura
+
+```
+index.html                 pagina del gioco (con il testo delle regole)
+css/stile.css              grafica
+js/dati.js                 contenuti: caselle, carte, immagini, video (da modificare liberamente)
+js/gioco.js                motore: tabellone, pedine, dado, mazzi, punti, classifica, suoni
+assets/img/caselle/        le 45 caselle, partenza e castello
+assets/img/carte/          immagini di istruzioni, domande e risposte
+assets/img/pedine/         le 6 pedine
+assets/Medieval-Madness-istruzioni.pdf   istruzioni originali
+strumenti/importa.py       importa un gioco "Board Game" di Flippity (righe del foglio + immagini scaricate)
+strumenti/controlla-video.mjs   controllo di video e immagini (usato dall'azione settimanale)
+strumenti/immagini-mancanti.txt immagini del foglio originale che non era più possibile recuperare
+```
+
+I suoni (dado, carte, passi, fanfara) sono generati dal browser, senza file audio.

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2a16">
+  <title>Medieval Madness</title>
+  <link rel="icon" href="assets/img/pedine/pedina-4.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700;800&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/stile.css?v=1">
+</head>
+<body>
+<div id="palco">
+
+  <!-- Barra in alto -->
+  <header id="barra">
+    <div id="barra-titolo">Medieval Madness</div>
+    <div id="barra-comandi">
+      <button class="comando" id="btn-regole" title="Regole del gioco">📜 Regole</button>
+      <button class="comando" id="btn-classifica" title="Classifica">🏆 Classifica</button>
+      <button class="comando tondo" id="btn-audio" title="Suoni">🔊</button>
+      <button class="comando tondo" id="btn-schermo" title="Schermo intero">⛶</button>
+      <button class="comando" id="btn-menu" title="Nuova partita">⟲ Nuova partita</button>
+    </div>
+  </header>
+
+  <!-- Tabellone -->
+  <main id="tabellone">
+    <div id="griglia"></div>
+    <div id="centro">
+      <div id="turno">
+        <span class="etichetta">Tocca a</span>
+        <img id="turno-pedina" alt="">
+        <span id="turno-nome"></span>
+      </div>
+      <div id="tavolo">
+        <button class="mazzo" id="mazzo-domanda" data-mazzo="0" title="Pesca una Carta Domanda">
+          <span class="mazzo-retro"><img alt=""></span>
+          <span class="mazzo-nome">Carte Domanda</span>
+        </button>
+        <div id="zona-dado">
+          <button id="dado" title="Tira il dado (barra spaziatrice)"><span class="faccia"></span></button>
+          <div id="dado-messaggio">Tira il dado!</div>
+        </div>
+        <button class="mazzo" id="mazzo-imprevisto" data-mazzo="1" title="Pesca una Carta Imprevisto">
+          <span class="mazzo-retro"><img alt=""></span>
+          <span class="mazzo-nome">Carte Imprevisto</span>
+        </button>
+      </div>
+      <button id="btn-passa" class="grande">Passa il turno ▶</button>
+    </div>
+    <div id="strato-pedine"></div>
+    <div id="annuncio" class="nascosto"></div>
+  </main>
+
+  <!-- Giocatori -->
+  <footer id="giocatori"></footer>
+
+  <!-- Finestra carta / istruzioni -->
+  <div id="velo" class="nascosto">
+    <article id="carta" role="dialog" aria-modal="true">
+      <header id="carta-testa"><img id="carta-simbolo" alt=""><span id="carta-titolo"></span>
+        <button id="carta-chiudi" title="Chiudi (Esc)">✕</button></header>
+      <div id="carta-corpo">
+        <div id="carta-testo"></div>
+        <ol id="carta-opzioni" class="nascosto"></ol>
+        <button id="btn-risposta" class="grande nascosto">✓ Mostra la risposta</button>
+        <div id="carta-risposta" class="nascosto"></div>
+        <div id="carta-azioni" class="nascosto"></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Schermata iniziale -->
+  <section id="inizio" class="pannello-pieno">
+    <img id="inizio-logo" alt="Medieval Madness">
+    <div id="inizio-lato">
+      <p class="trama">Benvenuti in questo viaggio attraverso i secoli bui! Facendo affidamento sulle vostre
+        conoscenze musicali e storiche, superate tutti gli ostacoli per portarvi in salvo nel castello più vicino.</p>
+      <h2>Chi gioca?</h2>
+      <p class="nota">Tocca una pedina per aggiungerla o toglierla (da 2 a 6 giocatori o squadre). Puoi cambiare i nomi.</p>
+      <div id="scelta-pedine"></div>
+      <div id="inizio-bottoni">
+        <button id="btn-ordine" class="grande secondario">🎲 Sorteggia l'ordine</button>
+        <button id="btn-inizia" class="grande">▶ Inizia</button>
+      </div>
+      <div id="inizio-sotto">
+        <button id="btn-riprendi" class="nascosto">↻ Riprendi la partita interrotta</button>
+        <button id="btn-regole-2">📜 Leggi le regole</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Regole -->
+  <div id="velo-regole" class="nascosto">
+    <article id="regole" class="pergamena" role="dialog" aria-modal="true">
+      <button class="chiudi" title="Chiudi (Esc)">✕</button>
+      <h2>Modalità di gioco</h2>
+      <p>Il gioco consente un massimo di 6 giocatori (o squadre). Inizia chi ottiene il numero più alto col dado:
+        nella schermata iniziale c'è il pulsante <b>🎲 Sorteggia l'ordine</b>. A turno si tira il dado (si clicca sul dado
+        o si preme la barra spaziatrice) e la pedina avanza da sola. Se la casella ha la <b>ⓘ</b>, le sue istruzioni si
+        aprono automaticamente; si possono riaprire cliccando sulla ⓘ.</p>
+      <h3>Carta “Domanda”</h3>
+      <p>Se l'indicazione è di pescare una “Carta Domanda”, si clicca sul mazzo contrassegnato dal <b>?</b>.
+        Le domande possono essere Vero o Falso, a risposta multipla o domande aperte (nelle domande a risposta multipla
+        le opzioni cambiano ordine ogni volta). Una volta risposto, si controlla l'esito con <b>✓ Mostra la risposta</b>.</p>
+      <h3>Carta “Imprevisto”</h3>
+      <p>Se l'indicazione è di pescare una “Carta Imprevisto”, si clicca sul mazzo contrassegnato dal <b>!</b>. Qui si possono trovare:</p>
+      <ul>
+        <li>avvenimenti storici o fatti verosimili che influiscono positivamente o negativamente sul gioco di chi le pesca e talvolta anche degli altri giocatori;</li>
+        <li><b>sfide</b>, di più tipi:
+          <ul>
+            <li>alla domanda proposta dovete rispondere voi e un giocatore avversario a vostra scelta: chi risponde correttamente guadagna i punti indicati, chi sbaglia li perde;</li>
+            <li>sfide che coinvolgono tutti i giocatori;</li>
+            <li>scegliete un avversario: solo lui dovrà rispondere alla domanda.</li>
+          </ul>
+        </li>
+      </ul>
+      <h3>Caselle particolari</h3>
+      <p>Le “Caselle Evento” disseminate lungo il percorso riportano fatti storici avvenuti in Europa in quel periodo,
+        eventi verosimili e personaggi storici. La ⓘ dice quale effetto hanno sul vostro turno di gioco.</p>
+      <p>Le caselle <b>16</b> e <b>36</b> impongono di scegliere un avversario e fargli pescare una “Carta Domanda”
+        (casella 16) o una “Carta Imprevisto” (casella 36): se l'avversario risponde correttamente guadagna i punti
+        stabiliti dalla domanda, altrimenti ne perde uno; le indicazioni della Carta Imprevisto ricadono solo sull'avversario scelto.</p>
+      <h3>Punti Avanzamento</h3>
+      <p>Durante il gioco si possono guadagnare o perdere dei “Punti Avanzamento” ⚜, a seguito di alcuni Imprevisti o
+        rispondendo alle domande. Si segnano nei riquadri dei giocatori in basso con <b>+</b> e <b>−</b>, oppure con i
+        pulsanti che compaiono sotto la carta dopo aver visto la risposta.</p>
+      <h3>Vittoria</h3>
+      <p>Il gioco si ferma quando un giocatore arriva al castello. Per farlo serve il numero giusto per arrivare a <b>46</b>:
+        dalla casella 40 si vince con un 6; dalla 41 con un 5 (con un 6 si resta dove si è, con un numero inferiore si avanza);
+        dalla 42 con un 4, e così via.</p>
+      <p><b>Attenzione:</b> chi arriva per primo non è automaticamente il vincitore! Per la classifica si sommano i Punti
+        Avanzamento al numero della casella in cui si trova la pedina alla fine del gioco (46 per chi arriva al castello).
+        <br><i>Esempio:</i> A arriva al castello (46) con 10 Punti Avanzamento: totale 56. B è sulla casella 42 con 15 Punti
+        Avanzamento: totale 57. Vince B!</p>
+      <h3>Comandi utili</h3>
+      <p>Le pedine si possono anche trascinare con il mouse o con il dito su un'altra casella. Nei riquadri dei giocatori:
+        <b>◀ ▶</b> spostano la pedina di una casella, <b>⏸</b> segna che il giocatore salta il prossimo turno.
+        Tastiera: <b>barra spaziatrice</b> = tira il dado, <b>Invio</b> = passa il turno, <b>Esc</b> = chiudi la carta.
+        La partita resta salvata nel browser: se la pagina si chiude per sbaglio, si riprende dalla schermata iniziale.</p>
+      <p class="nota"><a href="assets/Medieval-Madness-istruzioni.pdf" target="_blank" rel="noopener">Istruzioni originali in PDF (da stampare)</a></p>
+    </article>
+  </div>
+
+  <!-- Classifica -->
+  <div id="velo-classifica" class="nascosto">
+    <article id="classifica" class="pergamena" role="dialog" aria-modal="true">
+      <button class="chiudi" title="Chiudi (Esc)">✕</button>
+      <h2>Classifica</h2>
+      <p class="nota">Casella raggiunta + Punti Avanzamento</p>
+      <table id="tabella-classifica"></table>
+    </article>
+  </div>
+
+  <div id="ruota">Ruota il dispositivo in orizzontale ↻</div>
+</div>
+
+<script src="js/dati.js?v=1"></script>
+<script src="js/gioco.js?v=1"></script>
+</body>
+</html>
