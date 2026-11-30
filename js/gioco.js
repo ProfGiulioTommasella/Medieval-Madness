@@ -423,8 +423,12 @@ function finestraAperta() {
 function blocchiInDom(blocchi, contenitore) {
   contenitore.innerHTML = "";
   (blocchi || []).forEach((b) => {
-    if (b.t != null) contenitore.appendChild(el("div", "blocco-t", b.t));
-    else if (b.img) { const i = el("img", "foto"); i.src = b.img; i.alt = ""; i.onerror = () => i.remove(); contenitore.appendChild(i); }
+    if (b.t != null) {
+      const d = el("div", "blocco-t");
+      d.appendChild(el("span", "testo", b.t));
+      aggiungiBandierina(d, b.t);
+      contenitore.appendChild(d);
+    } else if (b.img) { const i = el("img", "foto"); i.src = b.img; i.alt = ""; i.onerror = () => i.remove(); contenitore.appendChild(i); }
     else if (b.video) {
       const v = el("div", "video");
       const f = el("iframe");
@@ -439,6 +443,68 @@ function blocchiInDom(blocchi, contenitore) {
     }
   });
 }
+// ------------------------------------------------------------------ versione bilingue (alunni NAI)
+// Accanto a ogni testo c'è una bandierina: toccandola si sceglie la lingua e la traduzione compare sotto.
+const LINGUE = [
+  { id: "sq", nome: "Shqip" }, { id: "es", nome: "Español" },
+  { id: "fr", nome: "Français" }, { id: "wo", nome: "Wolof" },
+];
+const bandiera = (l) => `assets/img/bandiere/${l}.svg`;
+function traduzione(testo, l) {
+  const t = typeof TRADUZIONI !== "undefined" && TRADUZIONI[l] && TRADUZIONI[l][testo];
+  return t && t !== testo ? t : null;
+}
+function aggiungiBandierina(contenitore, testo) {
+  if (!LINGUE.some((l) => traduzione(testo, l.id))) return;
+  const b = el("button", "lingua");
+  b.title = "Traduzione / Përkthimi / Traducción / Traduction / Tekki";
+  b.setAttribute("aria-label", "Mostra la traduzione");
+  b.innerHTML = '<span class="mondo">🌐</span>';
+  b.addEventListener("click", (e) => { e.stopPropagation(); apriMenuLingue(b, contenitore, testo); });
+  contenitore.appendChild(b);
+}
+function apriMenuLingue(bottone, contenitore, testo) {
+  const menu = $("#menu-lingue");
+  if (!menu.classList.contains("nascosto") && menu.bottone === bottone) { chiudiMenuLingue(); return; }
+  menu.innerHTML = "";
+  menu.bottone = bottone;
+  const attiva = contenitore.querySelector(":scope > .traduzione");
+  LINGUE.forEach((l) => {
+    if (!traduzione(testo, l.id)) return;
+    const o = el("button", "voce-lingua" + (attiva && attiva.dataset.lingua === l.id ? " scelta" : ""));
+    o.innerHTML = `<img src="${bandiera(l.id)}" alt=""><span>${l.nome}</span>`;
+    o.onclick = (e) => { e.stopPropagation(); mostraTraduzione(bottone, contenitore, testo, l.id); chiudiMenuLingue(); };
+    menu.appendChild(o);
+  });
+  if (attiva) {
+    const x = el("button", "voce-lingua", "✕ Solo italiano");
+    x.onclick = (e) => { e.stopPropagation(); mostraTraduzione(bottone, contenitore, testo, null); chiudiMenuLingue(); };
+    menu.appendChild(x);
+  }
+  // posizione accanto alla bandierina, in coordinate del palco
+  const s = +$("#palco").dataset.scala || 1;
+  const p = $("#palco").getBoundingClientRect(), r = bottone.getBoundingClientRect();
+  menu.classList.remove("nascosto");
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  let x = (r.right - p.left) / s - w, y = (r.bottom - p.top) / s + 6;
+  if (y + h > 890) y = (r.top - p.top) / s - h - 6;
+  menu.style.left = Math.max(10, x) + "px"; menu.style.top = Math.max(10, y) + "px";
+}
+function chiudiMenuLingue() { const m = $("#menu-lingue"); m.classList.add("nascosto"); m.bottone = null; }
+function mostraTraduzione(bottone, contenitore, testo, l) {
+  const vecchia = contenitore.querySelector(":scope > .traduzione");
+  if (vecchia) vecchia.remove();
+  if (!l) { bottone.innerHTML = '<span class="mondo">🌐</span>'; bottone.classList.remove("attiva"); return; }
+  const d = el("div", "traduzione");
+  d.dataset.lingua = l;
+  d.lang = l;
+  const img = el("img"); img.src = bandiera(l); img.alt = "";
+  d.append(img, el("span", null, traduzione(testo, l)));
+  contenitore.appendChild(d);
+  bottone.innerHTML = `<img src="${bandiera(l)}" alt="">`;
+  bottone.classList.add("attiva");
+}
+
 const testoDi = (blocchi) => (blocchi || []).filter((b) => b.t != null).map((b) => b.t).join("\n");
 
 function apriFinestra({ titolo, simbolo, colore, classe }) {
@@ -477,8 +543,9 @@ function pesca(k) {
     mescola(carta.opzioni.slice()).forEach((o, j) => {
       const li = el("li");
       li.appendChild(el("b", null, String.fromCharCode(65 + j) + ")"));
-      li.appendChild(document.createTextNode(" " + o));
+      li.appendChild(el("span", "testo", o));
       li.dataset.testo = o;
+      aggiungiBandierina(li, o);
       ol.appendChild(li);
     });
     ol.classList.remove("nascosto");
@@ -601,7 +668,7 @@ function bottone(testo, azione, chiudeDopo, extra) {
   return b;
 }
 
-function chiudiCarta() { $("#velo").classList.add("nascosto"); $("#carta-testo").innerHTML = ""; $("#carta-risposta").innerHTML = ""; }
+function chiudiCarta() { chiudiMenuLingue(); $("#velo").classList.add("nascosto"); $("#carta-testo").innerHTML = ""; $("#carta-risposta").innerHTML = ""; }
 
 // ------------------------------------------------------------------ classifica
 function apriClassifica() {
@@ -748,8 +815,10 @@ function avvia() {
   $("#btn-inizia").addEventListener("click", inizia);
   $("#btn-riprendi").addEventListener("click", riprendi);
 
+  document.addEventListener("click", (e) => { if (!e.target.closest("#menu-lingue")) chiudiMenuLingue(); });
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT") return;
+    if (e.key === "Escape" && !$("#menu-lingue").classList.contains("nascosto")) { chiudiMenuLingue(); return; }
     if (e.key === "Escape") {
       chiudiCarta();
       $("#velo-regole").classList.add("nascosto");

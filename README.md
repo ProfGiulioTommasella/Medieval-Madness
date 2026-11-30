@@ -27,6 +27,19 @@ Correzioni manuali: le pedine si possono **trascinare** su qualsiasi casella; ne
 La partita resta salvata nel browser: se la pagina si chiude per sbaglio, la si riprende dalla schermata iniziale.
 Le regole complete sono nel pulsante **📜 Regole** e nel [PDF originale](assets/Medieval-Madness-istruzioni.pdf).
 
+## Versione bilingue per gli alunni NAI
+
+Accanto a ogni testo (istruzioni delle caselle, domande, opzioni e risposte) c'è una piccola 🌐: toccandola si
+sceglie la lingua (**Shqip**, **Español**, **Français**, **Wolof**) e la traduzione compare subito sotto il testo
+italiano, con la bandierina. Si può scegliere una lingua diversa per ogni testo, oppure tornare a *Solo italiano*.
+Sui testi che non cambiano nelle altre lingue (numeri, nomi latini come *Organum*) la bandierina non compare.
+
+Le traduzioni stanno in `strumenti/traduzioni/sq.json`, `es.json`, `fr.json` e `wo.json` (chiave = testo italiano
+esatto). Dopo averle corrette si rigenera `js/traduzioni.js` con `node strumenti/traduzioni/genera.js`.
+Se si cambiano o aggiungono testi in `js/dati.js`, prima si aggiorna l'elenco con `node strumenti/traduzioni/estrai.js`
+(che dice quanti testi mancano per ogni lingua) e poi si traducono le voci nuove.
+Le bandiere sono di [flag-icons](https://github.com/lipis/flag-icons) (licenza MIT).
+
 ## Pubblicarlo con GitHub Pages
 
 1. Nel repository apri **Settings → Pages**.
@@ -69,7 +82,10 @@ Per aggiungere un'immagine si mette il file in `assets/img/carte/` e si aggiunge
 index.html                 pagina del gioco (con il testo delle regole)
 css/stile.css              grafica
 js/dati.js                 contenuti: caselle, carte, immagini, video (da modificare liberamente)
-js/gioco.js                motore: tabellone, pedine, dado, mazzi, punti, classifica, suoni
+js/gioco.js                motore: tabellone, pedine, dado, mazzi, punti, classifica, suoni, bandierine
+js/traduzioni.js           traduzioni (generato da strumenti/traduzioni/genera.js)
+assets/img/bandiere/       bandiere delle lingue (flag-icons, MIT)
+strumenti/traduzioni/      testi italiani e traduzioni in albanese, spagnolo, francese, wolof
 assets/img/caselle/        le 45 caselle, partenza e castello
 assets/img/carte/          immagini di istruzioni, domande e risposte
 assets/img/pedine/         le 6 pedine
