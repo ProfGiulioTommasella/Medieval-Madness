@@ -214,12 +214,12 @@ button.grande.secondario { background: linear-gradient(#fff8e2, var(--pergamena-
 
 /* ---------- Riquadri giocatori ---------- */
 #giocatori {
-  position: absolute; left: 10px; right: 10px; top: 712px; bottom: 10px;
+  position: absolute; left: 10px; right: 10px; top: 710px; bottom: 30px;
   display: flex; gap: 10px; justify-content: center;
 }
 .giocatore {
-  position: relative; flex: 0 1 255px;
-  display: grid; grid-template-columns: 74px 1fr; grid-template-rows: auto 1fr auto;
+  position: relative; flex: 0 1 255px; min-width: 0;
+  display: grid; grid-template-columns: 62px minmax(0, 1fr); grid-template-rows: auto 1fr auto;
   column-gap: 8px;
   padding: 8px 10px 8px 6px;
   background: linear-gradient(var(--pergamena), var(--pergamena-scura));
@@ -229,14 +229,17 @@ button.grande.secondario { background: linear-gradient(#fff8e2, var(--pergamena-
 }
 .giocatore.attivo { opacity: 1; border-color: var(--oro); box-shadow: 0 0 0 3px var(--oro), 0 0 24px rgba(217,165,32,.8); }
 .giocatore.fermo { background: linear-gradient(#ddd6c8, #bdb39f); }
-.giocatore .ritratto { grid-row: 1 / 4; align-self: center; justify-self: center; height: 140px; max-width: 74px; object-fit: contain; }
+.giocatore .ritratto { grid-row: 1 / 4; align-self: center; justify-self: center; height: 130px; max-width: 62px; object-fit: contain; }
 .giocatore .nome {
   font-size: 22px; font-weight: 800; border: none; background: transparent; width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-height: 30px; line-height: 30px;
   border-bottom: 2px dashed transparent; padding: 0; font-family: inherit; color: inherit;
 }
 .giocatore .nome:focus { outline: none; border-bottom-color: var(--legno); }
-.giocatore .riga { display: flex; align-items: center; gap: 6px; font-size: 19px; }
-.giocatore .valore { font-weight: 800; font-size: 26px; min-width: 34px; text-align: center; }
+.giocatore .riga { display: flex; align-items: center; gap: 5px; font-size: 19px; }
+.giocatore .icona { width: 22px; text-align: center; }
+.giocatore .valore { font-weight: 800; font-size: 26px; min-width: 32px; text-align: center; }
 .giocatore .mini {
   width: 34px; height: 34px; border-radius: 9px; border: 2px solid var(--legno);
   background: #fffaf0; font-size: 19px; font-weight: 800; padding: 0; line-height: 1;
@@ -423,3 +426,12 @@ button.grande.secondario { background: linear-gradient(#fff8e2, var(--pergamena-
 .voce-lingua:hover { background: #f1e8cf; }
 .voce-lingua.scelta { border-color: var(--blu); background: #e8f0fb; }
 .voce-lingua img { width: 40px; height: 30px; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+
+/* ---------- Firma ---------- */
+#firma {
+  position: absolute; right: 14px; bottom: 4px; z-index: 16;
+  font-size: 18px; font-style: italic; font-weight: 700;
+  color: rgba(255, 240, 210, 0.85);
+  text-shadow: 1px 1px 2px #000, 0 0 6px #000;
+  pointer-events: none;
+}

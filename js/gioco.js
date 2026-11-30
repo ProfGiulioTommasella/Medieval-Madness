@@ -286,7 +286,9 @@ function disegnaGiocatori() {
     d.appendChild(img);
     d.appendChild(el("div", "nome", g.nome));
     const rigaPos = el("div", "riga");
-    rigaPos.appendChild(el("span", null, g.pos === 0 ? "Partenza" : g.pos === ARRIVO ? "Castello" : "Casella"));
+    const icona = el("span", "icona", g.pos === ARRIVO ? "🏰" : "📍");
+    icona.title = g.pos === 0 ? "Partenza" : g.pos === ARRIVO ? "Castello" : "Casella";
+    rigaPos.appendChild(icona);
     const meno = el("button", "mini", "◀"); meno.title = "Indietro di una casella";
     meno.onclick = () => { impostaPosizione(i, g.pos - 1); aggiorna(); };
     const val = el("span", "valore", g.pos);
@@ -295,7 +297,7 @@ function disegnaGiocatori() {
     rigaPos.append(meno, val, piu);
     d.appendChild(rigaPos);
     const rigaPunti = el("div", "riga");
-    const lbl = el("span", null, "⚜"); lbl.title = "Punti Avanzamento";
+    const lbl = el("span", "icona", "⚜"); lbl.title = "Punti Avanzamento";
     const pm = el("button", "mini", "−"); pm.title = "Togli un Punto Avanzamento";
     pm.onclick = () => cambiaPunti(i, -1);
     const pv = el("span", "valore", g.punti);

@@ -1,5 +1,7 @@
 # Medieval Madness
 
+*by prof. Giulio Tommasella*
+
 Gioco dell'oca sulla musica e la storia del Medioevo, per la LIM, il PC o il tablet.
 È la versione autonoma del gioco creato con Flippity: stesso tabellone, stesse caselle e stesse carte, ma tutte
 le immagini sono salvate dentro il repository, quindi **non spariscono più** quando un sito esterno le cancella.
