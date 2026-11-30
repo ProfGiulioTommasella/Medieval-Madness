@@ -40,7 +40,7 @@ let animazione = false;     // pedina in movimento o dado che rotola
 function nuovaPartita(giocatori) {
   S = {
     giocatori: giocatori.map((g) => ({ pedina: g.pedina, nome: g.nome, pos: 0, punti: 0, salta: false, arrivo: null })),
-    turno: 0, tirato: false, finita: false, arrivi: 0, ultimoLancio: null,
+    turno: 0, tirato: false, pescato: false, finita: false, arrivi: 0, ultimoLancio: null,
     mazzi: GIOCO.mazzi.map((m) => ({ ordine: mescola(m.carte.map((_, i) => i)), i: 0 })),
   };
   salva();
@@ -174,7 +174,12 @@ function disegnaPedine() {
       p.style.zIndex = 2 + riga;
     });
   }
-  strato.querySelectorAll(".pedina").forEach((p) => p.classList.toggle("attiva", !S.finita && +p.dataset.i === S.turno));
+  strato.querySelectorAll(".pedina").forEach((p) => {
+    p.classList.toggle("attiva", !S.finita && +p.dataset.i === S.turno);
+    const x = S.giocatori[+p.dataset.i];
+    p.classList.toggle("ferma", !!(x && x.salta));
+    p.classList.toggle("in-prigione", !!(x && x.salta && x.motivo === "prigione"));
+  });
 }
 
 // trascinare una pedina su un'altra casella (correzioni manuali)
@@ -258,6 +263,9 @@ function aggiorna() {
     let conta = b.querySelector(".mazzo-conta");
     if (!conta) { conta = el("span", "mazzo-conta"); b.appendChild(conta); }
     conta.textContent = `ancora ${resto} su ${m.carte.length}`;
+    const ok = mazzoConsentito(k);
+    b.classList.toggle("chiuso", !ok);
+    b.classList.toggle("da-pescare", ok);
   });
   document.querySelectorAll(".casella.evidenziata").forEach((c) => c.classList.remove("evidenziata"));
   if (!S.finita) {
@@ -295,10 +303,10 @@ function disegnaGiocatori() {
     pp.onclick = () => cambiaPunti(i, +1);
     const fermo = el("button", "mini" + (g.salta ? " acceso" : ""), "⏸");
     fermo.title = g.salta ? "Salta il prossimo turno (clicca per annullare)" : "Segna: salta il prossimo turno";
-    fermo.onclick = () => { g.salta = !g.salta; salva(); aggiorna(); };
+    fermo.onclick = () => { g.salta = !g.salta; if (!g.salta) g.motivo = null; salva(); aggiorna(); };
     rigaPunti.append(lbl, pm, pv, pp, fermo);
     d.appendChild(rigaPunti);
-    if (g.salta) { const f = el("span", "fermo-etichetta", "salta un turno"); f.style.gridColumn = "2"; d.appendChild(f); }
+    if (g.salta) { const f = el("span", "fermo-etichetta", g.motivo === "prigione" ? "🔒 in prigione" : "⏸ salta il turno"); f.style.gridColumn = "2"; d.appendChild(f); }
     if (g.arrivo != null) d.appendChild(el("span", "arrivato", "🏰"));
     box.appendChild(d);
   });
@@ -349,7 +357,7 @@ function tiraDado() {
     const n = 1 + Math.floor(Math.random() * 6);
     dado.classList.remove("rotola");
     disegnaDado(n);
-    S.ultimoLancio = n; S.tirato = true;
+    S.ultimoLancio = n; S.tirato = true; S.pescato = false; S.mosso = false;
     salva();
     muovi(S.turno, n);
   }
@@ -379,12 +387,24 @@ function muovi(i, passi) {
   setTimeout(passo, 150);
   function arrivato() {
     animazione = false;
+    effettiCasella(i);
     salva();
     aggiorna();
     if (g.pos === ARRIVO) { arrivoAlCastello(i); aggiorna(); return; }
     const dati = GIOCO.caselle[g.pos - 1];
     if (dati && dati.testo) setTimeout(() => apriCasella(g.pos), 250);
   }
+}
+
+// Caselle che fanno saltare il turno (prigione, lutto): il salto si segna da solo
+const fermaIlTurno = (testo) => /salt[\wàèéìíòóùú]*\s+(?:il\s+|un\s+)?turno/i.test(testo) && !/evitare di saltare/i.test(testo);
+function effettiCasella(i) {
+  const g = S.giocatori[i];
+  S.mosso = true;
+  if (g.pos < 1 || g.pos >= ARRIVO) return;
+  const t = testoDi(GIOCO.caselle[g.pos - 1].testo);
+  if (fermaIlTurno(t)) { g.salta = true; g.motivo = /prigione/i.test(t) ? "prigione" : "fermo"; }
+  salva();
 }
 
 function arrivoAlCastello(i) {
@@ -405,13 +425,14 @@ function passaTurno() {
   let prossimo = (S.turno + 1) % n;
   const saltati = [];
   for (let k = 0; k < n && S.giocatori[prossimo].salta; k++) {
-    S.giocatori[prossimo].salta = false;
-    saltati.push(S.giocatori[prossimo].nome);
+    const x = S.giocatori[prossimo];
+    saltati.push(x.motivo === "prigione" ? `🔒 ${x.nome} è in prigione e` : `⏸ ${x.nome}`);
+    x.salta = false; x.motivo = null;
     prossimo = (prossimo + 1) % n;
   }
-  S.turno = prossimo; S.tirato = false; S.ultimoLancio = null;
+  S.turno = prossimo; S.tirato = false; S.pescato = false; S.mosso = false; S.ultimoLancio = null;
   salva(); aggiorna();
-  if (saltati.length) annuncia(`⏸ ${saltati.join(", ")} salta il turno`, `Tocca a ${corrente().nome}`);
+  if (saltati.length) annuncia(saltati.map((x) => x + " salta il turno").join(" · "), `Tocca a ${corrente().nome}`, 3000);
 }
 
 // ------------------------------------------------------------------ carte e istruzioni
@@ -528,8 +549,26 @@ function apriCasella(n) {
   mostraAzioni(testoDi(dati.testo), { casella: true });
 }
 
+// Quali mazzi indica il testo di una casella: [Domanda, Imprevisto]
+function mazziRichiesti(testo) {
+  const t = testo || "", p = /pesc/i.test(t);
+  return [/carta domanda/i.test(t) || (p && /domand/i.test(t)), /carta imprevisto/i.test(t) || (p && /imprevist/i.test(t))];
+}
+// Si pesca solo dopo aver tirato il dado, solo dal mazzo indicato dalla casella e una volta per turno
+function mazzoConsentito(k) {
+  if (!S || S.finita || !S.tirato || !S.mosso || S.pescato || animazione) return false;
+  const g = corrente();
+  if (g.pos < 1 || g.pos >= ARRIVO) return false;
+  return mazziRichiesti(testoDi(GIOCO.caselle[g.pos - 1].testo))[k];
+}
+
 function pesca(k) {
   if (!S || animazione) return;
+  if (!mazzoConsentito(k)) {
+    annuncia("Non si può pescare ora", S.pescato ? "In questo turno è già stata pescata una carta." : "Si pesca solo quando la casella lo dice, dopo aver tirato il dado.");
+    return;
+  }
+  S.pescato = true;
   const m = GIOCO.mazzi[k], st = S.mazzi[k];
   if (st.i >= st.ordine.length) { st.ordine = mescola(m.carte.map((_, i) => i)); st.i = 0; annuncia("🔀 Mazzo rimescolato", m.nome); }
   const carta = m.carte[st.ordine[st.i++]];
@@ -596,9 +635,9 @@ function mostraAzioni(testo, { casella, risposta }) {
   const nome = g.nome;
 
   if (casella) {
-    const pesca_ = /pesc/i.test(t);
-    if (/carta domanda/i.test(t) || (pesca_ && /domand/i.test(t))) riga.appendChild(bottone("❓ Pesca una Carta Domanda", () => pesca(0), true));
-    if (/carta imprevisto/i.test(t) || (pesca_ && /imprevist/i.test(t))) riga.appendChild(bottone("❗ Pesca una Carta Imprevisto", () => pesca(1), true));
+    const [dom, imp] = mazziRichiesti(t);
+    if (dom && mazzoConsentito(0)) riga.appendChild(bottone("❓ Pesca una Carta Domanda", () => pesca(0), true));
+    if (imp && mazzoConsentito(1)) riga.appendChild(bottone("❗ Pesca una Carta Imprevisto", () => pesca(1), true));
   }
   let m;
   if ((m = t.match(/(?:retroced[\wàèéìíòóùú]*|torna[\wàèéìíòóùú]* indietro|indietro)\s+di\s+(una|due|tre|\d)\s+casell/i)) && !/tutti i giocatori/i.test(t)) {
@@ -614,15 +653,23 @@ function mostraAzioni(testo, { casella, risposta }) {
   if ((m = t.match(/avanz[\wàèéìíòóùú]*\s+di\s+(una|due|tre|\d)\s+casell/i))) {
     const k = numero(m[1]);
     riga.appendChild(bottone(`▶ ${nome}: avanti di ${k}`, () => {
-      const prima = g.pos; impostaPosizione(S.turno, g.pos + k); aggiorna();
+      const prima = g.pos; impostaPosizione(S.turno, g.pos + k);
+      if (g.pos !== prima) { S.pescato = false; effettiCasella(S.turno); }
+      aggiorna();
       if (g.pos !== prima && g.pos < ARRIVO && GIOCO.caselle[g.pos - 1].testo) setTimeout(() => apriCasella(g.pos), 400);
     }));
   }
-  if (/salt[\wàèéìíòóùú]*\s+(?:il\s+|un\s+)?turno/i.test(t) && !/evitare di saltare/i.test(t)) {
-    riga.appendChild(bottone(`⏸ ${nome} salta il prossimo turno`, () => { g.salta = true; salva(); aggiorna(); }));
+  if (fermaIlTurno(t)) {
+    if (casella && g.salta) {
+      const info = el("div", "titoletto", g.motivo === "prigione" ? `🔒 ${nome} è in prigione: salterà il prossimo turno.` : `⏸ ${nome} salterà il prossimo turno.`);
+      box.appendChild(info);
+      riga.appendChild(bottone("🔓 Usa il lasciapassare (non salta il turno)", () => { g.salta = false; g.motivo = null; salva(); aggiorna(); info.textContent = `🔓 ${nome} ha usato il lasciapassare.`; }));
+    } else if (!casella) {
+      riga.appendChild(bottone(`⏸ ${nome} salta il prossimo turno`, () => { g.salta = true; g.motivo = /prigione/i.test(t) ? "prigione" : "fermo"; salva(); aggiorna(); }));
+    }
   }
   if (/tira[\wàèéìíòóùú]*\s+(?:nuovamente|di nuovo|ancora)/i.test(t)) {
-    riga.appendChild(bottone("🎲 Tira di nuovo", () => { S.tirato = false; S.ultimoLancio = null; salva(); chiudiCarta(); aggiorna(); }, true));
+    riga.appendChild(bottone("🎲 Tira di nuovo", () => { S.tirato = false; S.pescato = false; S.mosso = false; S.ultimoLancio = null; salva(); chiudiCarta(); aggiorna(); }, true));
   }
   if (riga.children.length) box.appendChild(riga);
 
@@ -770,6 +817,7 @@ function riprendi() {
   const salvata = caricaSalvataggio();
   if (!salvata) return;
   S = salvata;
+  if (S.mosso === undefined) S.mosso = !!S.tirato;
   // se nel frattempo il numero di carte è cambiato, rimescola
   S.mazzi.forEach((st, k) => { if (st.ordine.length !== GIOCO.mazzi[k].carte.length) { st.ordine = mescola(GIOCO.mazzi[k].carte.map((_, i) => i)); st.i = 0; } });
   ctx();

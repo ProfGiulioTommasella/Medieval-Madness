@@ -15,10 +15,15 @@ le immagini sono salvate dentro il repository, quindi **non spariscono più** qu
   **ⓘ**, le istruzioni si aprono automaticamente.
 - Sotto le istruzioni compaiono dei pulsanti rapidi: *Pesca una Carta Domanda/Imprevisto*, *indietro di 2*,
   *salta il prossimo turno*, *tira di nuovo*, *+2 / −1 Punti Avanzamento* per ogni giocatore…
-- **Carte Domanda** (mazzo blu, ?) e **Carte Imprevisto** (mazzo verde, !) si pescano cliccando sul mazzo. Non escono
+- **Carte Domanda** (mazzo blu, ?) e **Carte Imprevisto** (mazzo verde, !) si pescano cliccando sul mazzo,
+  ma solo dopo che la pedina si è spostata, solo dal mazzo indicato dalla casella e una volta per turno
+  (il mazzo da pescare lampeggia, gli altri sono grigi). Non escono
   doppioni finché il mazzo non è finito. Nelle domande a risposta multipla **le opzioni cambiano ordine a ogni pescata**;
   con **✓ Mostra la risposta** si vede la soluzione (l'opzione giusta diventa verde) e si assegnano i punti.
 - Si passa al giocatore successivo con **Passa il turno ▶** (o Invio). Chi ha il ⏸ acceso salta il turno da solo.
+- Chi finisce in **prigione** (casella 18) o deve osservare il lutto (casella 30) salta il turno in automatico
+  (pedina grigia, 🔒 per la prigione); chi ha un lasciapassare lo usa con il pulsante 🔓 sotto le istruzioni.
+  Per le carte che fanno saltare il turno c'è il pulsante ⏸.
 - Per entrare nel castello serve il numero esatto per arrivare a 46; altrimenti si resta fermi.
 - La partita finisce quando il primo arriva al castello. La **🏆 Classifica** somma casella raggiunta e Punti Avanzamento.
 
