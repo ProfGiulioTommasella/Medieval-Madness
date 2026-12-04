@@ -872,10 +872,31 @@ function avvia() {
     $("#btn-audio").textContent = suoniAttivi ? "🔊" : "🔇";
   });
   $("#btn-audio").textContent = suoniAttivi ? "🔊" : "🔇";
-  $("#btn-schermo").addEventListener("click", () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
-  });
+  // Schermo intero (con le varianti per Safari/iPad); se il browser non lo permette, i pulsanti si nascondono
+  const radice = document.documentElement;
+  const chiediSchermo = radice.requestFullscreen || radice.webkitRequestFullscreen;
+  const esciSchermo = document.exitFullscreen || document.webkitExitFullscreen;
+  const aSchermoIntero = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const alternaSchermo = () => {
+    if (aSchermoIntero()) { esciSchermo.call(document); return; }
+    try { const r = chiediSchermo.call(radice); if (r && r.catch) r.catch(() => {}); } catch (e) { /* niente */ }
+  };
+  const aggiornaSchermo = () => {
+    const pieno = aSchermoIntero();
+    $("#btn-schermo").textContent = pieno ? "✕ Esci" : "⛶ Schermo intero";
+    $("#btn-schermo").title = pieno ? "Esci dallo schermo intero (F)" : "Schermo intero (F)";
+    $("#btn-schermo-2").classList.toggle("nascosto", pieno);
+  };
+  if (chiediSchermo) {
+    $("#btn-schermo").addEventListener("click", alternaSchermo);
+    $("#btn-schermo-2").addEventListener("click", alternaSchermo);
+    document.addEventListener("fullscreenchange", aggiornaSchermo);
+    document.addEventListener("webkitfullscreenchange", aggiornaSchermo);
+    aggiornaSchermo();
+  } else {
+    $("#btn-schermo").classList.add("nascosto");
+    $("#btn-schermo-2").classList.add("nascosto");
+  }
   $("#btn-menu").addEventListener("click", () => {
     if (S && !S.finita && !confirm("Vuoi iniziare una nuova partita? La partita in corso verrà persa.")) return;
     mostraInizio();
@@ -894,6 +915,7 @@ function avvia() {
       $("#velo-classifica").classList.add("nascosto");
     } else if (e.key === " " && !finestraAperta()) { e.preventDefault(); tiraDado(); }
     else if (e.key === "Enter" && !finestraAperta()) { e.preventDefault(); passaTurno(); }
+    else if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey && chiediSchermo) alternaSchermo();
   });
 
   mostraInizio();

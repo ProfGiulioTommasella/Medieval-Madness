@@ -30,6 +30,9 @@ le immagini sono salvate dentro il repository, quindi **non spariscono più** qu
 - Per entrare nel castello serve il numero esatto per arrivare a 46; altrimenti si resta fermi.
 - La partita finisce quando il primo arriva al castello. La **🏆 Classifica** somma casella raggiunta e Punti Avanzamento.
 
+**⛶ Schermo intero** (in alto a destra, nella schermata iniziale o con il tasto F) nasconde le barre del browser;
+si esce con lo stesso pulsante o con Esc.
+
 Correzioni manuali: le pedine si possono **trascinare** su qualsiasi casella; nei riquadri dei giocatori
 ◀ ▶ spostano di una casella, − + cambiano i Punti Avanzamento e ⏸ segna il turno da saltare.
 La partita resta salvata nel browser: se la pagina si chiude per sbaglio, la si riprende dalla schermata iniziale.
