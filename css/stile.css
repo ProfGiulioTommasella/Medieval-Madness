@@ -438,3 +438,42 @@ button.grande.secondario { background: linear-gradient(#fff8e2, var(--pergamena-
   text-shadow: 1px 1px 2px #000, 0 0 6px #000;
   pointer-events: none;
 }
+
+/* ---------- Partite salvate e classe ---------- */
+#barra-classe {
+  flex: 1; margin-left: 18px; font-size: 22px; font-weight: 800; color: var(--pergamena);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#inizio-sinistra { width: 560px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+#inizio.con-partite #inizio-logo { width: 330px; }
+#partite-salvate {
+  width: 100%; padding: 12px 16px 14px;
+  background: radial-gradient(ellipse at center, #fbf1d6, #ead6a4);
+  border: 4px solid var(--legno); border-radius: 18px; box-shadow: 0 12px 40px rgba(0,0,0,.6);
+}
+#partite-salvate h3 { font-family: "UnifrakturMaguntia", serif; font-weight: 400; font-size: 34px; margin: 0 0 6px; text-align: center; }
+#elenco-partite { list-style: none; margin: 0; padding: 0; max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.partita {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  background: rgba(255,255,255,.55); border: 2px solid rgba(90,58,30,.35); border-radius: 12px;
+}
+.partita.finita { background: rgba(255,255,255,.3); }
+.partita-info { flex: 1; min-width: 0; }
+.partita-classe { font-size: 24px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.partita-data { font-size: 18px; font-weight: 500; color: #6a4a26; }
+.partita-dettaglio { font-size: 15px; color: #6a4a26; line-height: 1.25; }
+.partita-vai {
+  flex: none; border: 3px solid var(--inchiostro); border-radius: 12px; padding: 6px 12px;
+  background: linear-gradient(#ffd75a, var(--oro)); font-size: 19px; font-weight: 800; box-shadow: 0 3px 0 var(--inchiostro);
+}
+.partita.finita .partita-vai { background: linear-gradient(#fff8e2, var(--pergamena-scura)); }
+.partita-elimina { flex: none; width: 40px; height: 40px; border: 2px solid var(--legno); border-radius: 10px; background: #fffaf0; font-size: 19px; }
+.partita-elimina:hover { background: #f6d6cf; }
+#riga-classe { display: flex; align-items: center; gap: 12px; margin: 4px 0 2px; }
+#riga-classe label { font-family: "UnifrakturMaguntia", serif; font-size: 34px; }
+#classe {
+  width: 190px; font: 800 26px "Alegreya", serif; color: var(--inchiostro);
+  border: 3px solid var(--legno); border-radius: 10px; background: #fffaf0; padding: 2px 10px;
+}
+#classe:focus { outline: none; border-color: var(--oro-scuro); box-shadow: 0 0 0 3px rgba(217,165,32,.4); }
+#data-oggi { font-size: 20px; color: #6a4a26; font-style: italic; }

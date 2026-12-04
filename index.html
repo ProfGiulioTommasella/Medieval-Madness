@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700;800&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/stile.css?v=9">
+  <link rel="stylesheet" href="css/stile.css?v=10">
 </head>
 <body>
 <div id="palco">
@@ -17,12 +17,13 @@
   <!-- Barra in alto -->
   <header id="barra">
     <div id="barra-titolo">Medieval Madness</div>
+    <div id="barra-classe" class="nascosto"></div>
     <div id="barra-comandi">
       <button class="comando" id="btn-regole" title="Regole del gioco">📜 Regole</button>
       <button class="comando" id="btn-classifica" title="Classifica">🏆 Classifica</button>
       <button class="comando tondo" id="btn-audio" title="Suoni">🔊</button>
       <button class="comando" id="btn-schermo" title="Schermo intero (F)">⛶ Schermo intero</button>
-      <button class="comando" id="btn-menu" title="Nuova partita">⟲ Nuova partita</button>
+      <button class="comando" id="btn-menu" title="Torna alla schermata iniziale: la partita resta salvata">🏠 Inizio</button>
     </div>
   </header>
 
@@ -75,10 +76,21 @@
 
   <!-- Schermata iniziale -->
   <section id="inizio" class="pannello-pieno">
-    <img id="inizio-logo" alt="Medieval Madness">
+    <div id="inizio-sinistra">
+      <img id="inizio-logo" alt="Medieval Madness">
+      <section id="partite-salvate" class="nascosto">
+        <h3>Partite salvate</h3>
+        <ul id="elenco-partite"></ul>
+      </section>
+    </div>
     <div id="inizio-lato">
       <p class="trama">Benvenuti in questo viaggio attraverso i secoli bui! Facendo affidamento sulle vostre
         conoscenze musicali e storiche, superate tutti gli ostacoli per portarvi in salvo nel castello più vicino.</p>
+      <div id="riga-classe">
+        <label for="classe">Classe</label>
+        <input id="classe" maxlength="20" placeholder="es. 2ªA" autocomplete="off">
+        <span id="data-oggi"></span>
+      </div>
       <h2>Chi gioca?</h2>
       <p class="nota">Tocca una pedina per aggiungerla o toglierla (da 2 a 6 giocatori o squadre). Puoi cambiare i nomi.</p>
       <div id="scelta-pedine"></div>
@@ -87,7 +99,6 @@
         <button id="btn-inizia" class="grande">▶ Inizia</button>
       </div>
       <div id="inizio-sotto">
-        <button id="btn-riprendi" class="nascosto">↻ Riprendi la partita interrotta</button>
         <button id="btn-regole-2">📜 Leggi le regole</button>
         <button id="btn-schermo-2">⛶ Gioca a schermo intero</button>
       </div>
@@ -141,7 +152,8 @@
       <p>Le pedine si possono anche trascinare con il mouse o con il dito su un'altra casella. Nei riquadri dei giocatori:
         <b>◀ ▶</b> spostano la pedina di una casella, <b>⏸</b> segna che il giocatore salta il prossimo turno.
         Tastiera: <b>barra spaziatrice</b> = tira il dado, <b>Invio</b> = passa il turno, <b>Esc</b> = chiudi la carta, <b>F</b> = schermo intero.
-        La partita resta salvata nel browser: se la pagina si chiude per sbaglio, si riprende dalla schermata iniziale.</p>
+        Ogni partita si salva da sola nel browser con il nome della classe e la data: si riprende dall'elenco
+        <b>Partite salvate</b> nella schermata iniziale (sullo stesso computer).</p>
       <p class="nota"><a href="assets/Medieval-Madness-istruzioni.pdf" target="_blank" rel="noopener">Istruzioni originali in PDF (da stampare)</a></p>
     </article>
   </div>
@@ -165,6 +177,6 @@
 
 <script src="js/dati.js?v=2"></script>
 <script src="js/traduzioni.js?v=1"></script>
-<script src="js/gioco.js?v=7"></script>
+<script src="js/gioco.js?v=8"></script>
 </body>
 </html>

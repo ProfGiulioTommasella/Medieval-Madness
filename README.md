@@ -35,7 +35,13 @@ si esce con lo stesso pulsante o con Esc.
 
 Correzioni manuali: le pedine si possono **trascinare** su qualsiasi casella; nei riquadri dei giocatori
 ◀ ▶ spostano di una casella, − + cambiano i Punti Avanzamento e ⏸ segna il turno da saltare.
-La partita resta salvata nel browser: se la pagina si chiude per sbaglio, la si riprende dalla schermata iniziale.
+**Partite salvate per classe.** Nella schermata iniziale si scrive il nome della classe (per esempio *2ªA*); la data si
+mette da sola. La partita si salva dopo ogni mossa, anche chiudendo il browser, e compare nell'elenco **Partite salvate**
+sotto il logo, con data di inizio, ultima volta giocata e chi è in testa: basta **▶ Riprendi** alla lezione successiva.
+Si possono tenere partite di classi diverse contemporaneamente; 🗑 elimina quelle che non servono più. Il pulsante
+**🏠 Inizio** torna alla schermata iniziale senza perdere la partita in corso.
+Attenzione: le partite restano su quel computer e in quel browser (non funzionano in incognito, né sui PC che
+cancellano i dati del browser allo spegnimento).
 Le regole complete sono nel pulsante **📜 Regole** e nel [PDF originale](assets/Medieval-Madness-istruzioni.pdf).
 
 ## Versione bilingue per gli alunni NAI

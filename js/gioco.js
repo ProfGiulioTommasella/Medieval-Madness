@@ -3,7 +3,8 @@
 "use strict";
 
 const ARRIVO = 46;                 // casella del castello
-const CHIAVE_SALVATAGGIO = "medievalMadness.partita";
+const CHIAVE_SALVATAGGIO = "medievalMadness.partita";   // vecchio salvataggio unico (viene recuperato)
+const CHIAVE_PARTITE = "medievalMadness.partite";        // partite salvate per classe
 const CHIAVE_AUDIO = "medievalMadness.audio";
 
 // Posizione [riga, colonna] di ogni casella sulla griglia 13×7, come nel tabellone Flippity originale.
@@ -37,8 +38,9 @@ let sceltaIniziale = GIOCO.pedine.map((_, i) => ({ attivo: i < 2, nome: "Giocato
 let ordineScelto = null;    // ordine sorteggiato (indici pedine)
 let animazione = false;     // pedina in movimento o dado che rotola
 
-function nuovaPartita(giocatori) {
+function nuovaPartita(giocatori, classe) {
   S = {
+    id: "p" + Date.now(), classe, creata: Date.now(),
     giocatori: giocatori.map((g) => ({ pedina: g.pedina, nome: g.nome, pos: 0, punti: 0, salta: false, arrivo: null })),
     turno: 0, tirato: false, pescato: false, finita: false, arrivi: 0, ultimoLancio: null,
     mazzi: GIOCO.mazzi.map((m) => ({ ordine: mescola(m.carte.map((_, i) => i)), i: 0 })),
@@ -46,14 +48,36 @@ function nuovaPartita(giocatori) {
   salva();
 }
 
-function salva() { try { localStorage.setItem(CHIAVE_SALVATAGGIO, JSON.stringify(S)); } catch (e) { /* niente */ } }
-function caricaSalvataggio() {
+// ------------------------------------------------------------------ partite salvate (una per classe)
+const statoValido = (s) => s && Array.isArray(s.giocatori) && s.giocatori.length && s.mazzi && s.mazzi.length === GIOCO.mazzi.length;
+function leggiPartite() {
+  let partite = {};
+  try { partite = JSON.parse(localStorage.getItem(CHIAVE_PARTITE)) || {}; } catch (e) { partite = {}; }
+  // recupera la partita salvata con la versione precedente del gioco
   try {
-    const s = JSON.parse(localStorage.getItem(CHIAVE_SALVATAGGIO));
-    if (s && Array.isArray(s.giocatori) && s.giocatori.length && s.mazzi && s.mazzi.length === GIOCO.mazzi.length) return s;
+    const vecchia = JSON.parse(localStorage.getItem(CHIAVE_SALVATAGGIO));
+    if (statoValido(vecchia)) {
+      const id = "p" + Date.now();
+      Object.assign(vecchia, { id, classe: "Partita precedente", creata: Date.now() });
+      partite[id] = { stato: vecchia, aggiornata: Date.now() };
+      localStorage.setItem(CHIAVE_PARTITE, JSON.stringify(partite));
+    }
+    localStorage.removeItem(CHIAVE_SALVATAGGIO);
   } catch (e) { /* niente */ }
-  return null;
+  for (const id of Object.keys(partite)) if (!statoValido(partite[id].stato)) delete partite[id];
+  return partite;
 }
+function scriviPartite(partite) {
+  try { localStorage.setItem(CHIAVE_PARTITE, JSON.stringify(partite)); return true; } catch (e) { return false; }
+}
+function salva() {
+  if (!S || !S.id) return;
+  const partite = leggiPartite();
+  partite[S.id] = { stato: S, aggiornata: Date.now() };
+  if (!scriviPartite(partite)) annuncia("⚠ Impossibile salvare la partita", "Il browser non permette di salvare (navigazione in incognito?).");
+}
+const formatoData = (ts) => new Date(ts).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+const formatoOra = (ts) => new Date(ts).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function mescola(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -242,6 +266,8 @@ function impostaPosizione(i, n) {
 // ------------------------------------------------------------------ interfaccia
 function aggiorna() {
   if (!S) return;
+  $("#barra-classe").textContent = S.classe ? `${S.classe} · ${formatoData(S.creata)}` : "";
+  $("#barra-classe").classList.toggle("nascosto", !S.classe);
   disegnaPedine();
   const g = corrente();
   $("#turno-pedina").src = GIOCO.pedine[g.pedina];
@@ -811,7 +837,8 @@ function inizia() {
   const ordine = (ordineScelto || sceltaIniziale.map((_, i) => i)).filter((i) => sceltaIniziale[i].attivo);
   if (ordine.length < 1) { alert("Scegli almeno una pedina."); return; }
   ctx();
-  nuovaPartita(ordine.map((i) => ({ pedina: i, nome: (sceltaIniziale[i].nome || "").trim() || "Giocatore " + (i + 1) })));
+  const classe = $("#classe").value.trim() || "Senza nome";
+  nuovaPartita(ordine.map((i) => ({ pedina: i, nome: (sceltaIniziale[i].nome || "").trim() || "Giocatore " + (i + 1) })), classe);
   $("#strato-pedine").innerHTML = "";
   $("#inizio").classList.add("nascosto");
   aggiorna();
@@ -821,23 +848,53 @@ function inizia() {
 function mostraInizio() {
   chiudiCarta();
   $("#velo-classifica").classList.add("nascosto");
-  const salvata = caricaSalvataggio();
-  $("#btn-riprendi").classList.toggle("nascosto", !salvata || !!salvata.finita);
-  if (salvata) {
-    // ripropone gli stessi giocatori
-    sceltaIniziale.forEach((s) => (s.attivo = false));
-    salvata.giocatori.forEach((g) => { const s = sceltaIniziale[g.pedina]; if (s) { s.attivo = true; s.nome = g.nome; } });
-    ordineScelto = salvata.giocatori.map((g) => g.pedina).concat(sceltaIniziale.map((_, i) => i).filter((i) => !salvata.giocatori.some((g) => g.pedina === i)));
-  }
+  $("#data-oggi").textContent = formatoData(Date.now());
+  $("#classe").value = "";
+  disegnaPartiteSalvate();
   sceltaIniziale.forEach((s) => (s.lancio = null));
   costruisciScelta();
   $("#inizio").classList.remove("nascosto");
 }
 
-function riprendi() {
-  const salvata = caricaSalvataggio();
-  if (!salvata) return;
-  S = salvata;
+function disegnaPartiteSalvate() {
+  const partite = Object.values(leggiPartite()).sort((a, b) => b.aggiornata - a.aggiornata);
+  const ul = $("#elenco-partite");
+  ul.innerHTML = "";
+  $("#partite-salvate").classList.toggle("nascosto", !partite.length);
+  $("#inizio").classList.toggle("con-partite", partite.length > 0);
+  partite.forEach(({ stato, aggiornata }) => {
+    const li = el("li", "partita" + (stato.finita ? " finita" : ""));
+    const info = el("div", "partita-info");
+    const titolo = el("div", "partita-classe", stato.classe);
+    titolo.appendChild(el("span", "partita-data", " · " + formatoData(stato.creata)));
+    info.appendChild(titolo);
+    let dettaglio;
+    if (stato.finita) {
+      const primo = stato.giocatori.slice().sort((a, b) => (b.pos + b.punti) - (a.pos + a.punti))[0];
+      dettaglio = `🏆 Finita: vince ${primo.nome}`;
+    } else {
+      const testa = stato.giocatori.slice().sort((a, b) => b.pos - a.pos)[0];
+      dettaglio = `${stato.giocatori.length} giocatori · in testa ${testa.nome} (casella ${testa.pos})`;
+    }
+    info.appendChild(el("div", "partita-dettaglio", `${dettaglio} · ultima volta ${formatoOra(aggiornata)}`));
+    const vai = el("button", "partita-vai", stato.finita ? "🏆 Classifica" : "▶ Riprendi");
+    vai.onclick = () => riprendi(stato.id);
+    const via = el("button", "partita-elimina", "🗑");
+    via.title = "Elimina questa partita";
+    via.onclick = () => {
+      if (!confirm(`Eliminare la partita della classe ${stato.classe} del ${formatoData(stato.creata)}?`)) return;
+      const tutte = leggiPartite(); delete tutte[stato.id]; scriviPartite(tutte);
+      disegnaPartiteSalvate();
+    };
+    li.append(info, vai, via);
+    ul.appendChild(li);
+  });
+}
+
+function riprendi(id) {
+  const voce = leggiPartite()[id];
+  if (!voce) return;
+  S = voce.stato;
   if (S.mosso === undefined) S.mosso = !!S.tirato;
   // se nel frattempo il numero di carte è cambiato, rimescola
   S.mazzi.forEach((st, k) => { if (st.ordine.length !== GIOCO.mazzi[k].carte.length) { st.ordine = mescola(GIOCO.mazzi[k].carte.map((_, i) => i)); st.i = 0; } });
@@ -845,6 +902,8 @@ function riprendi() {
   $("#strato-pedine").innerHTML = "";
   $("#inizio").classList.add("nascosto");
   aggiorna();
+  if (S.finita) apriClassifica();
+  else annuncia(`Bentornati, ${S.classe}!`, `Tocca a ${corrente().nome}`);
 }
 
 // ------------------------------------------------------------------ avvio
@@ -897,13 +956,9 @@ function avvia() {
     $("#btn-schermo").classList.add("nascosto");
     $("#btn-schermo-2").classList.add("nascosto");
   }
-  $("#btn-menu").addEventListener("click", () => {
-    if (S && !S.finita && !confirm("Vuoi iniziare una nuova partita? La partita in corso verrà persa.")) return;
-    mostraInizio();
-  });
+  $("#btn-menu").addEventListener("click", () => { salva(); mostraInizio(); });
   $("#btn-ordine").addEventListener("click", sorteggiaOrdine);
   $("#btn-inizia").addEventListener("click", inizia);
-  $("#btn-riprendi").addEventListener("click", riprendi);
 
   document.addEventListener("click", (e) => { if (!e.target.closest("#menu-lingue")) chiudiMenuLingue(); });
   document.addEventListener("keydown", (e) => {
