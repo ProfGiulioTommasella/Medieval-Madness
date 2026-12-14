@@ -232,8 +232,9 @@ button.grande.secondario { background: linear-gradient(#fff8e2, var(--pergamena-
 .giocatore .ritratto { grid-row: 1 / 4; align-self: center; justify-self: center; height: 130px; max-width: 62px; object-fit: contain; }
 .giocatore .nome {
   font-size: 22px; font-weight: 800; border: none; background: transparent; width: 100%;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  min-height: 30px; line-height: 30px;
+  overflow: hidden; white-space: normal; overflow-wrap: anywhere;
+  min-height: 42px; line-height: 1.05; font-size: 20px;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   border-bottom: 2px dashed transparent; padding: 0; font-family: inherit; color: inherit;
 }
 .giocatore .nome:focus { outline: none; border-bottom-color: var(--legno); }
@@ -381,7 +382,7 @@ button.grande.secondario { background: linear-gradient(#fff8e2, var(--pergamena-
 .scelta.attiva { opacity: 1; border-style: solid; border-color: var(--legno); background: rgba(255,255,255,.6); }
 .scelta img { height: 84px; width: 56px; object-fit: contain; }
 .scelta input {
-  width: 100%; min-width: 0; font: 700 20px "Alegreya", serif; color: var(--inchiostro);
+  width: 100%; min-width: 0; font: 700 18px "Alegreya", serif; color: var(--inchiostro);
   border: none; border-bottom: 2px solid rgba(90,58,30,.4); background: transparent; padding: 2px 0;
 }
 .scelta input:focus { outline: none; border-bottom-color: var(--legno); }

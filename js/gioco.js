@@ -34,7 +34,10 @@ const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls
 
 // ------------------------------------------------------------------ stato
 let S = null;               // partita in corso
-let sceltaIniziale = GIOCO.pedine.map((_, i) => ({ attivo: i < 2, nome: "Giocatore " + (i + 1), lancio: null }));
+// Nomi preimpostati delle pedine (si possono comunque cambiare nella schermata iniziale)
+const NOMI_PEDINE = ["CARCERIERE", "LANCILLOTTO", "BRUNILDE", "CROCIATA", "DON CHISCIOTTE", "PIFFERAIO MAGICO"];
+const nomePedina = (i) => NOMI_PEDINE[i] || "Giocatore " + (i + 1);
+let sceltaIniziale = GIOCO.pedine.map((_, i) => ({ attivo: i < 2, nome: nomePedina(i), lancio: null }));
 let ordineScelto = null;    // ordine sorteggiato (indici pedine)
 let animazione = false;     // pedina in movimento o dado che rotola
 
@@ -838,7 +841,7 @@ function inizia() {
   if (ordine.length < 1) { alert("Scegli almeno una pedina."); return; }
   ctx();
   const classe = $("#classe").value.trim() || "Senza nome";
-  nuovaPartita(ordine.map((i) => ({ pedina: i, nome: (sceltaIniziale[i].nome || "").trim() || "Giocatore " + (i + 1) })), classe);
+  nuovaPartita(ordine.map((i) => ({ pedina: i, nome: (sceltaIniziale[i].nome || "").trim() || nomePedina(i) })), classe);
   $("#strato-pedine").innerHTML = "";
   $("#inizio").classList.add("nascosto");
   aggiorna();

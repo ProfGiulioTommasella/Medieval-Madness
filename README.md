@@ -11,7 +11,9 @@ le immagini sono salvate dentro il repository, quindi **non spariscono più** qu
 
 ## Come si gioca
 
-- Nella schermata iniziale si scelgono le pedine (da 2 a 6 giocatori o squadre) e si possono cambiare i nomi.
+- Nella schermata iniziale si scelgono le pedine (da 2 a 6 giocatori o squadre). I nomi sono già preimpostati
+  (CARCERIERE, LANCILLOTTO, BRUNILDE, CROCIATA, DON CHISCIOTTE, PIFFERAIO MAGICO) ma si possono cambiare;
+  per modificarli in modo permanente basta cambiare `NOMI_PEDINE` all'inizio di `js/gioco.js`.
   **🎲 Sorteggia l'ordine** fa tirare il dado a ognuno: inizia chi fa il numero più alto (in caso di pareggio si ritira).
 - A turno si clicca sul **dado** (o si preme la barra spaziatrice): la pedina avanza da sola e, se la casella ha la
   **ⓘ**, le istruzioni si aprono automaticamente.
